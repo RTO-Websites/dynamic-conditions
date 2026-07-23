@@ -65,6 +65,39 @@ class DynamicConditionsPublic {
     }
 
     /**
+     * Ensure Elementor frontend styles are registered before resolving
+     * dynamic settings.
+     *
+     * Resolving a dynamic tag can render an Elementor template and enqueue
+     * its elementor-post-* stylesheet. Since WordPress 6.9.1, a stylesheet
+     * whose dependency is not registered is skipped. Registering Elementor's
+     * base styles here prevents elementor-post-* from being processed before
+     * its elementor-frontend dependency exists.
+     */
+    private function ensureElementorFrontendStylesRegistered(): void {
+        static $registering = false;
+
+        if ( $registering || wp_style_is( 'elementor-frontend', 'registered' ) ) {
+            return;
+        }
+
+        $elementor = Plugin::$instance ?? null;
+        $frontend = $elementor->frontend ?? null;
+
+        if ( !is_callable( [ $frontend, 'register_styles' ] ) ) {
+            return;
+        }
+
+        $registering = true;
+
+        try {
+            $frontend->register_styles();
+        } finally {
+            $registering = false;
+        }
+    }
+
+    /**
      * Gets settings with english locale (needed for date)
      * @param Element_Base|Document $element
      */
@@ -74,6 +107,9 @@ class DynamicConditionsPublic {
         if ( !empty( $this->elementSettings[$id] ) ) {
             return $this->elementSettings[$id];
         }
+
+        $this->ensureElementorFrontendStylesRegistered();
+
         $clonedElement = clone $element;
 
         $fields = '__dynamic__
