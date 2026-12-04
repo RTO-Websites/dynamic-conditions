@@ -178,6 +178,10 @@ class DynamicConditions {
     }
 
     public function registerDynamicTags( Manager $dynamicTags ): void {
+        if ( !class_exists( '\ElementorPro\Modules\DynamicTags\Module' ) ) {
+            // The "Number posts" tag needs constants of Elementor Pro, skip it if Pro is not active
+            return;
+        }
         $dynamicTags->register( new NumberPostsTag );
     }
 

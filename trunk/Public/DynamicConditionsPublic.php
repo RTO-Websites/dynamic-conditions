@@ -359,7 +359,7 @@ class DynamicConditionsPublic {
             echo '<div class="dc-hide-others" data-selector="' . esc_attr($settings['dynamicconditions_hideOthers']) . '"></div>';
         }
 
-        echo "<!-- hidden $type $id -->";
+        echo '<!-- hidden ' . esc_html( $type . ' ' . $id ) . ' -->';
     }
 
     /**
